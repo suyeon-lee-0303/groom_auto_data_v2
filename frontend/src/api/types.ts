@@ -147,6 +147,30 @@ export interface SampleLoadResponse {
   visualizations: { charts: ChartItem[] };
 }
 
+export interface AiInsightResponse {
+  dataset_id: string;
+  markdown: string;
+  model: string | null;
+}
+
+export interface AiChartRequest {
+  chart_type: string;
+  columns: string[];
+  title?: string | null;
+  target?: string | null;
+}
+
+export interface AiChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AiAskRequest {
+  question: string;
+  target?: string | null;
+  history?: AiChatTurn[];
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {

@@ -47,6 +47,30 @@ class DatasetSummaryResponse(BaseModel):
     n_high_cardinality_columns: int
 
 
+class AiInsightResponse(BaseModel):
+    dataset_id: str
+    markdown: str
+    model: str | None = None
+
+
+class AiChartRequest(BaseModel):
+    chart_type: str
+    columns: list[str] = []
+    title: str | None = None
+    target: str | None = None
+
+
+class AiChatTurn(BaseModel):
+    role: str
+    content: str
+
+
+class AiAskRequest(BaseModel):
+    question: str
+    target: str | None = None
+    history: list[AiChatTurn] = []
+
+
 def column_infos(schema: SchemaAnalysis) -> list[ColumnInfo]:
     return [
         ColumnInfo(

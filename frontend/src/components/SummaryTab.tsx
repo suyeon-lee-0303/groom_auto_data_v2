@@ -1,7 +1,11 @@
+import { useState } from "react";
+import * as api from "../api/client";
 import type { ColumnInfo, DatasetSummaryCore, EdaResult } from "../api/types";
+import { AiInsightPanel } from "./AiInsightPanel";
 import { StatCard } from "./StatCard";
 
 interface SummaryTabProps {
+  datasetId: string;
   columns: ColumnInfo[];
   target: string | null;
   onTargetChange: (target: string | null) => void;
@@ -33,6 +37,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function SummaryTab({
+  datasetId,
   columns,
   target,
   onTargetChange,
@@ -41,6 +46,7 @@ export function SummaryTab({
   loading,
   error,
 }: SummaryTabProps) {
+  const [featureKey, setFeatureKey] = useState(0);
   const targetCandidates = columns.filter((c) => c.semantic_type === "numeric" && !c.is_id_like);
 
   const missingColumns = eda
@@ -65,7 +71,10 @@ export function SummaryTab({
         <select
           id="target-select"
           value={target ?? ""}
-          onChange={(e) => onTargetChange(e.target.value || null)}
+          onChange={(e) => {
+            onTargetChange(e.target.value || null);
+            setFeatureKey((k) => k + 1);
+          }}
           className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="">선택 안 함</option>
@@ -78,6 +87,15 @@ export function SummaryTab({
         {loading && <span className="text-sm text-slate-400">분석 중...</span>}
         {error && <span className="text-sm text-red-500">{error}</span>}
       </div>
+
+      <AiInsightPanel
+        title="AI Executive Summary"
+        buttonLabel="요약 생성"
+        onGenerate={async () => {
+          const res = await api.getAiSummary(datasetId, target);
+          return res.markdown;
+        }}
+      />
 
       {summary && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -140,7 +158,7 @@ export function SummaryTab({
         <Section
           title={`Feature Importance (target: ${eda.feature_importance.target}, ${eda.feature_importance.task_type})`}
         >
-          <ul className="space-y-2">
+          <ul className="mb-4 space-y-2">
             {eda.feature_importance.features.slice(0, 10).map((f) => (
               <li key={f.name}>
                 <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
@@ -156,6 +174,17 @@ export function SummaryTab({
               </li>
             ))}
           </ul>
+          <AiInsightPanel
+            key={featureKey}
+            title="AI Feature Interpretation"
+            buttonLabel="피처 해석 생성"
+            disabled={!target}
+            disabledHint="Feature 해석을 쓰려면 Target 컬럼을 선택하세요."
+            onGenerate={async () => {
+              const res = await api.getAiFeatures(datasetId, target!);
+              return res.markdown;
+            }}
+          />
         </Section>
       )}
     </div>

@@ -1,5 +1,8 @@
 import {
   ApiError,
+  type AiAskRequest,
+  type AiChartRequest,
+  type AiInsightResponse,
   type DatasetSummary,
   type EdaResult,
   type RowsResponse,
@@ -71,5 +74,36 @@ export function listSampleDatasets(): Promise<SampleDatasetInfo[]> {
 export function loadSampleDataset(sampleId: string, target?: string | null): Promise<SampleLoadResponse> {
   return request<SampleLoadResponse>(`/sample-datasets/${sampleId}/load${query({ target })}`, {
     method: "POST",
+  });
+}
+
+export function getAiSummary(datasetId: string, target?: string | null): Promise<AiInsightResponse> {
+  return request<AiInsightResponse>(`/datasets/${datasetId}/ai/summary${query({ target })}`, {
+    method: "POST",
+  });
+}
+
+export function getAiFeatures(datasetId: string, target: string): Promise<AiInsightResponse> {
+  return request<AiInsightResponse>(`/datasets/${datasetId}/ai/features${query({ target })}`, {
+    method: "POST",
+  });
+}
+
+export function getAiChartInsight(
+  datasetId: string,
+  body: AiChartRequest,
+): Promise<AiInsightResponse> {
+  return request<AiInsightResponse>(`/datasets/${datasetId}/ai/charts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function askAi(datasetId: string, body: AiAskRequest): Promise<AiInsightResponse> {
+  return request<AiInsightResponse>(`/datasets/${datasetId}/ai/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
 }

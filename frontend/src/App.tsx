@@ -75,8 +75,9 @@ export default function App() {
             {activeTab === "table" && state.datasetId && (
               <TableTab datasetId={state.datasetId} columns={state.columns} />
             )}
-            {activeTab === "summary" && (
+            {activeTab === "summary" && state.datasetId && (
               <SummaryTab
+                datasetId={state.datasetId}
                 columns={state.columns}
                 target={state.target}
                 onTargetChange={setTarget}
@@ -86,12 +87,20 @@ export default function App() {
                 error={state.analysisError}
               />
             )}
-            {activeTab === "chart" && (
+            {activeTab === "chart" && state.datasetId && (
               <Suspense fallback={<p className="text-sm text-slate-400">차트 모듈을 불러오는 중...</p>}>
-                <ChartsTab charts={state.charts} loading={state.analysisLoading} error={state.analysisError} />
+                <ChartsTab
+                  datasetId={state.datasetId}
+                  target={state.target}
+                  charts={state.charts}
+                  loading={state.analysisLoading}
+                  error={state.analysisError}
+                />
               </Suspense>
             )}
-            {activeTab === "ask" && <AskTab />}
+            {activeTab === "ask" && state.datasetId && (
+              <AskTab datasetId={state.datasetId} target={state.target} />
+            )}
           </div>
         </main>
       )}

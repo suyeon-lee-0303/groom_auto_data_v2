@@ -12,3 +12,11 @@ class DatasetNotFoundError(Exception):
 
 class SampleDatasetNotFoundError(Exception):
     """Raised when a sample dataset id does not exist in the registry."""
+
+
+class OpenAINotConfiguredError(Exception):
+    """Raised when OPENAI_API_KEY is missing."""
+
+
+class OpenAIRequestError(Exception):
+    """Raised when an OpenAI API call fails."""
